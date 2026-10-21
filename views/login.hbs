@@ -1,0 +1,15 @@
+<div class="auth">
+  <div class="panel">
+    <h1>로그인</h1>
+    <form action="/login" method="POST">
+      <input type="hidden" name="next" value="{{next}}">
+      <div class="field"><label for="userId">아이디</label>
+        <input type="text" id="userId" name="userId" value="{{form.userId}}" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">비밀번호</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required></div>
+      <button class="btn primary block">로그인</button>
+    </form>
+    <p class="demo">계정이 없나요? <a href="/signup">회원가입</a><br>
+      예시 계정: 관리자 admin / 1234 · 사용자 testuser / 1234</p>
+  </div>
+</div>

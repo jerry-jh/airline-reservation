@@ -1,0 +1,19 @@
+<div class="auth">
+  <div class="panel">
+    <h1>회원가입</h1>
+    <form action="/signup" method="POST">
+      <div class="field"><label for="userId">아이디</label>
+        <input type="text" id="userId" name="userId" value="{{form.userId}}" required minlength="4" maxlength="20" pattern="[A-Za-z0-9_]+">
+        <p class="hint">영문, 숫자, 밑줄 4~20자</p></div>
+      <div class="field"><label for="password">비밀번호</label>
+        <input type="password" id="password" name="password" required minlength="4" autocomplete="new-password"></div>
+      <div class="field"><label for="name">이름</label>
+        <input type="text" id="name" name="name" value="{{form.name}}" required>
+        <p class="hint">예약할 때 탑승객 이름으로 미리 채워집니다.</p></div>
+      <div class="field"><label for="phone">연락처</label>
+        <input type="tel" id="phone" name="phone" value="{{form.phone}}" placeholder="010-1234-5678" required></div>
+      <button class="btn primary block">가입하기</button>
+    </form>
+    <p class="demo">이미 계정이 있나요? <a href="/login">로그인</a></p>
+  </div>
+</div>

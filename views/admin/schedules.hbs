@@ -1,0 +1,52 @@
+<div class="page-head"><div><h1>운항 일정</h1><p>날짜별 실제 운항(LEG_INSTANCE)입니다. 등록할 때 착륙 가능 여부, 운항 요일, 좌석 수를 검사합니다.</p></div></div>
+<div class="grid-2">
+  <section class="panel">{{> legtable legs=schedules}}</section>
+  <aside class="side">
+    <form class="panel" action="/admin/schedules" method="POST" id="sched-form">
+      <h2>운항 등록</h2>
+      <div class="row">
+        <div class="field"><label for="s-f">편명</label>
+          <select id="s-f" name="flight" required>{{#each flights}}<option value="{{Flight_number}}" data-days="{{Weekdays}}" {{#if (eq Flight_number ../form.flight)}}selected{{/if}}>{{Flight_number}} ({{daysKo Weekdays}})</option>{{/each}}</select></div>
+        <div class="field"><label for="s-l">구간 번호</label><input type="number" id="s-l" name="leg" min="1" required value="{{#if form.leg}}{{form.leg}}{{else}}1{{/if}}"></div>
+      </div>
+      <div class="field"><label for="s-date">운항 날짜</label><input type="date" id="s-date" name="date" required value="{{form.date}}">
+        <p class="hint" id="s-days"></p></div>
+      <div class="row">
+        <div class="field"><label for="s-d">출발 공항</label><select id="s-d" name="dep">{{#each airports}}<option {{#if (eq Airport_code ../form.dep)}}selected{{/if}}>{{Airport_code}}</option>{{/each}}</select></div>
+        <div class="field"><label for="s-a">도착 공항</label><select id="s-a" name="arr">{{#each airports}}<option {{#if (eq Airport_code ../form.arr)}}selected{{/if}}>{{Airport_code}}</option>{{/each}}</select></div>
+      </div>
+      <div class="row" id="s-times">
+        <div class="field"><label for="s-dt">예정 출발</label><input type="time" id="s-dt" name="depTime" value="{{form.depTime}}"></div>
+        <div class="field"><label for="s-at">예정 도착</label><input type="time" id="s-at" name="arrTime" value="{{form.arrTime}}"></div>
+      </div>
+      <p class="hint" id="s-leg-note">등록되지 않은 구간이면 이 공항·시각으로 구간을 먼저 만든 뒤 운항을 등록합니다.</p>
+      <div class="field"><label for="s-p">투입 항공기</label>
+        <select id="s-p" name="airplane" required>{{#each airplanes}}<option value="{{Airplane_id}}" {{#if (eq Airplane_id ../form.airplane)}}selected{{/if}}>{{Airplane_id}} · {{Airplane_type_name}} ({{Total_number_of_seats}}석)</option>{{/each}}</select>
+        <p class="hint">잔여 좌석은 항공기 좌석 수로 자동 설정됩니다.</p></div>
+      <button class="btn primary block">운항 등록</button>
+    </form>
+  </aside>
+</div>
+<script>
+  // 이미 있는 구간이면 공항/시각을 채우고 잠금 (서버에서도 다시 검사)
+  const LEGS = {{{json legsJson}}};
+  const KO = { Mon:'월', Tue:'화', Wed:'수', Thu:'목', Fri:'금', Sat:'토', Sun:'일' };
+  const $ = id => document.getElementById(id);
+  function sync() {
+    const f = $('s-f').value, n = Number($('s-l').value);
+    const leg = LEGS.find(l => l.Flight_number === f && l.Leg_number === n);
+    for (const id of ['s-d', 's-a', 's-dt', 's-at']) $(id).toggleAttribute('data-locked', !!leg);
+    if (leg) {
+      $('s-d').value = leg.Departure_airport_code; $('s-a').value = leg.Arrival_airport_code;
+      $('s-dt').value = leg.Scheduled_departure_time.slice(0, 5); $('s-at').value = leg.Scheduled_arrival_time.slice(0, 5);
+      $('s-leg-note').textContent = `${f} ${n}구간 (${leg.Departure_airport_code} → ${leg.Arrival_airport_code})이 이미 있어 그대로 사용합니다.`;
+    } else {
+      $('s-leg-note').textContent = '등록되지 않은 구간입니다. 입력한 공항·시각으로 구간을 먼저 만든 뒤 운항을 등록합니다.';
+    }
+    $('s-times').style.opacity = leg ? .55 : 1;
+    const days = $('s-f').selectedOptions[0]?.dataset.days || '';
+    $('s-days').textContent = '운항 요일: ' + days.split(',').map(d => KO[d]).join(' ');
+  }
+  ['s-f', 's-l'].forEach(id => $(id).addEventListener('input', sync));
+  sync();
+</script>

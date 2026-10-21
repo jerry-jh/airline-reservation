@@ -1,0 +1,78 @@
+<div class="page-head">
+  <div>
+    <h1>{{it.flight}} 좌석 선택</h1>
+    <p>{{it.airline}} · {{it.date}} ({{weekday it.date}}) · {{it.availableSeats}}석 남음</p>
+  </div>
+  <a class="btn ghost" href="javascript:history.back()">검색 결과로</a>
+</div>
+
+{{#unless (gt it.availableSeats 0)}}<div class="flash error">이 항공편은 매진되었습니다. 취소 좌석이 생기면 다시 예약할 수 있어요.</div>{{/unless}}
+<form action="/book" method="POST" class="grid-2" id="book-form">
+  <input type="hidden" name="flight" value="{{it.flight}}">
+  <input type="hidden" name="from" value="{{it.fromLeg}}">
+  <input type="hidden" name="to" value="{{it.toLeg}}">
+  <input type="hidden" name="date" value="{{it.date}}">
+
+  <section class="panel" aria-labelledby="seat-title">
+    <h2 id="seat-title">좌석</h2>
+    <div class="seat-legend"><span><i class="l-open"></i>선택 가능</span><span><i class="l-taken"></i>예약됨</span><span><i class="l-pick"></i>선택한 좌석</span></div>
+    <div class="seat-scroll">
+      <div class="fuselage">
+        <div class="seat-cols"><span></span><span>A</span><span>B</span><span>C</span><span></span><span>D</span><span>E</span><span>F</span></div>
+        {{#each it.rows}}
+          <div class="seat-row">
+            <span class="rn">{{row}}</span>
+            {{#each seats}}
+              {{#if exists}}
+                <label class="seat" title="{{label}}{{#if taken}} (예약됨){{/if}}">
+                  <input type="radio" name="seat" value="{{label}}" {{#if taken}}disabled{{/if}} {{#if (eq label ../../form.seat)}}checked{{/if}} required>
+                  <span>{{label}}</span>
+                </label>
+              {{else}}<span class="seat none"></span>{{/if}}
+              {{#if (eq @index 2)}}<span></span>{{/if}}
+            {{/each}}
+          </div>
+        {{/each}}
+      </div>
+    </div>
+    {{#if (gt it.legs.length 1)}}<p class="hint" style="text-align:center">경유편은 모든 구간에서 같은 좌석을 사용합니다. 어느 구간에서든 예약된 좌석은 고를 수 없어요.</p>{{/if}}
+  </section>
+
+  <aside class="side stack">
+    <section class="panel">
+      <h2>여정</h2>
+      <table>
+        {{#each it.legs}}
+        <tr>
+          <td class="code">{{Sch_Dep_Airport}} → {{Sch_Arr_Airport}}</td>
+          <td class="num">{{hm Sch_Dep_Time}}–{{hm Sch_Arr_Time}}</td>
+          <td class="small muted right">{{Airplane_type_name}}</td>
+        </tr>
+        {{/each}}
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>운임</h2>
+      {{#each it.fares}}
+        <label class="fare"><input type="radio" name="fare" value="{{Fare_code}}" {{#if @first}}checked{{/if}}>
+          <span>{{Fare_code}} · {{Restrictions}}</span><b class="num">{{won Amount}}</b></label>
+      {{else}}<p class="muted small">등록된 운임이 없습니다.</p>{{/each}}
+    </section>
+
+    <section class="panel">
+      <h2>탑승객</h2>
+      <div class="field"><label for="name">이름</label>
+        <input type="text" id="name" name="name" value="{{passenger.name}}" required></div>
+      <div class="field"><label for="phone">연락처</label>
+        <input type="tel" id="phone" name="phone" value="{{passenger.phone}}" placeholder="010-1234-5678" required></div>
+      <p class="small">선택한 좌석: <b id="picked" class="num">{{#if form.seat}}{{form.seat}}{{else}}없음{{/if}}</b></p>
+      <button class="btn primary block" {{#unless (gt it.availableSeats 0)}}disabled{{/unless}}>예약하기</button>
+    </section>
+  </aside>
+</form>
+<script>
+  document.getElementById('book-form').addEventListener('change', e => {
+    if (e.target.name === 'seat') document.getElementById('picked').textContent = e.target.value;
+  });
+</script>

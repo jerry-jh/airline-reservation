@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · AIRLINE</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">✈</span>AIRLINE</a>
+    <nav class="nav" aria-label="주 메뉴">
+      {{#if user.isAdmin}}
+        <a href="/admin" class="{{#if (eq path '/admin')}}on{{/if}}">운영 현황</a>
+        <a href="/admin/schedules" class="{{#if (eq path '/admin/schedules')}}on{{/if}}">운항 일정</a>
+        <a href="/admin/flights" class="{{#if (eq path '/admin/flights')}}on{{/if}}">항공편</a>
+        <a href="/admin/airplanes" class="{{#if (eq path '/admin/airplanes')}}on{{/if}}">기종 · 항공기</a>
+        <a href="/admin/airports" class="{{#if (eq path '/admin/airports')}}on{{/if}}">공항</a>
+      {{else}}
+        <a href="/search" class="{{#if (eq path '/search')}}on{{/if}}">항공편 검색</a>
+        <a href="/bookings" class="{{#if (eq path '/bookings')}}on{{/if}}">예약 조회</a>
+      {{/if}}
+    </nav>
+    <div class="who">
+      {{#if user}}
+        <span>{{user.name}}님</span>
+        <form action="/logout" method="POST"><button class="link-btn">로그아웃</button></form>
+      {{else}}
+        <a href="/login">로그인</a>
+      {{/if}}
+    </div>
+  </div>
+</header>
+<main>
+  {{#if flash}}<div class="flash {{flash.type}}" role="status">{{flash.text}}</div>{{/if}}
+  {{{body}}}
+</main>
+</body>
+</html>

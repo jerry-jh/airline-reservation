@@ -1,0 +1,15 @@
+<div class="trip">
+  <div>
+    <div class="trip-route">{{from}} → {{to}} <span class="code muted small">{{flight}}</span></div>
+    <div class="trip-meta num">{{date}} ({{weekday date}}) {{hm depTime}} 출발 · 좌석 {{seat}}{{#if via.length}} · {{#each via}}{{this}} {{/each}}경유{{/if}}</div>
+    <div class="trip-meta">예약번호 <span class="code">{{code}}</span> · {{name}}</div>
+  </div>
+  <div class="actions">
+    {{#if (eq userId @root.user.id)}}<a class="btn ghost sm" href="/bookings/{{code}}">탑승권</a>{{/if}}
+    <form action="/bookings/{{code}}/cancel" method="POST" onsubmit="return confirm('{{from}} → {{to}} {{date}} 예약을 취소할까요? 모든 구간이 함께 취소됩니다.')">
+      {{#if contact}}<input type="hidden" name="name" value="{{qname}}"><input type="hidden" name="phone" value="{{qphone}}">
+      <input type="hidden" name="back" value="/bookings?name={{qname}}&phone={{qphone}}">{{/if}}
+      <button class="btn danger sm">예약 취소</button>
+    </form>
+  </div>
+</div>

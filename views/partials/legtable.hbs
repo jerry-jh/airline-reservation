@@ -1,0 +1,17 @@
+<div class="table-wrap"><table>
+  <thead><tr><th>날짜</th><th>편명</th><th>구간</th><th>예정 시각</th><th>항공기</th><th>판매</th><th class="right"></th></tr></thead>
+  <tbody>
+  {{#each legs}}
+    <tr>
+      <td class="num nowrap">{{Date}} ({{weekday Date}})</td>
+      <td class="code nowrap">{{Flight_number}}<span class="muted small"> · {{Leg_number}}구간</span></td>
+      <td class="code nowrap">{{Departure_airport_code}} → {{Arrival_airport_code}}</td>
+      <td class="num nowrap">{{hm Sch_Dep_Time}}–{{hm Sch_Arr_Time}}</td>
+      <td>{{Airplane_id}} <span class="muted small">{{Airplane_type_name}}</span></td>
+      <td><div class="load"><div class="load-bar"><span class="{{#unless (gt Available_Seats 0)}}full{{/unless}}" style="width:{{pct Reserved_Seats Total_Seats}}%"></span></div>
+        <span class="small num">{{Reserved_Seats}}/{{Total_Seats}}</span></div></td>
+      <td class="right"><a class="btn ghost sm" href="/admin/schedules/{{Flight_number}}/{{Leg_number}}/{{Date}}">상세</a></td>
+    </tr>
+  {{else}}<tr><td colspan="7" class="empty">등록된 운항이 없습니다.</td></tr>{{/each}}
+  </tbody>
+</table></div>

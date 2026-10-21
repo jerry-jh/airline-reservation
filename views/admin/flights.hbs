@@ -1,0 +1,94 @@
+<div class="page-head"><div><h1>항공편</h1><p>편명별 운항 요일, 구간(Leg), 운임을 관리합니다. 날짜별 운항은 <a href="/admin/schedules">운항 일정</a>에서 등록하세요.</p></div></div>
+
+<div class="grid-2">
+  <div class="stack">
+  {{#each flights}}
+    <section class="panel">
+      <div class="page-head" style="margin-bottom:12px">
+        <div><h2 style="margin:0"><span class="code">{{Flight_number}}</span> <span class="muted" style="font-weight:500">{{Airline}}</span></h2>
+          <div>{{#each days}}<span class="tag">{{dayKo this}}</span>{{/each}}</div></div>
+        <div class="actions">
+          <a class="btn ghost sm" href="/admin/flights?flight={{Flight_number}}">수정</a>
+          <form action="/admin/flights/{{Flight_number}}/delete" method="POST" onsubmit="return confirm('{{Flight_number}} 항공편과 모든 구간·운임·운항 일정을 삭제할까요?')"><button class="btn danger sm">삭제</button></form>
+        </div>
+      </div>
+      <h3>구간</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>구간</th><th>경로</th><th>예정 시각</th><th class="right"></th></tr></thead>
+        <tbody>
+        {{#each legs}}
+          <tr><td>{{Leg_number}}</td><td class="code">{{Departure_airport_code}} → {{Arrival_airport_code}}</td>
+            <td class="num">{{hm Scheduled_departure_time}}–{{hm Scheduled_arrival_time}}</td>
+            <td><div class="actions">
+              <a class="btn ghost sm" href="/admin/flights?leg={{Flight_number}}:{{Leg_number}}">수정</a>
+              <form action="/admin/legs/{{Flight_number}}/{{Leg_number}}/delete" method="POST" onsubmit="return confirm('{{Flight_number}} {{Leg_number}}구간을 삭제할까요?')"><button class="btn danger sm">삭제</button></form>
+            </div></td></tr>
+        {{else}}<tr><td colspan="4" class="empty">구간이 없습니다. 오른쪽에서 1구간부터 추가하세요.</td></tr>{{/each}}
+        </tbody>
+      </table></div>
+      <h3 style="margin-top:16px">운임</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>코드</th><th>조건</th><th class="right">금액</th><th class="right"></th></tr></thead>
+        <tbody>
+        {{#each fares}}
+          <tr><td class="code">{{Fare_code}}</td><td>{{Restrictions}}</td><td class="right num">{{won Amount}}</td>
+            <td><div class="actions">
+              <a class="btn ghost sm" href="/admin/flights?fare={{Flight_number}}:{{Fare_code}}">수정</a>
+              <form action="/admin/fares/{{Flight_number}}/{{Fare_code}}/delete" method="POST" onsubmit="return confirm('운임 {{Fare_code}}을(를) 삭제할까요?')"><button class="btn danger sm">삭제</button></form>
+            </div></td></tr>
+        {{else}}<tr><td colspan="4" class="empty">운임이 없습니다.</td></tr>{{/each}}
+        </tbody>
+      </table></div>
+    </section>
+  {{/each}}
+  </div>
+
+  <aside class="side stack">
+    <form class="panel" action="/admin/flights" method="POST">
+      <h2>{{#if editFlight}}{{editFlight.Flight_number}} 수정{{else}}항공편 등록{{/if}}</h2>
+      <div class="row">
+        <div class="field"><label for="f-no">편명</label><input type="text" id="f-no" name="number" required style="text-transform:uppercase"
+          value="{{#if editFlight}}{{editFlight.Flight_number}}{{else}}{{form.number}}{{/if}}" {{#if editFlight}}readonly{{/if}} placeholder="KE011"></div>
+        <div class="field"><label for="f-al">항공사</label><input type="text" id="f-al" name="airline" required value="{{#if editFlight}}{{editFlight.Airline}}{{else}}{{form.airline}}{{/if}}"></div>
+      </div>
+      <div class="field"><span class="small" style="font-weight:600">운항 요일</span>
+        <div class="checks" style="margin-top:6px">{{#each weekdays}}<label><input type="checkbox" name="weekdays" value="{{this}}" {{#if (includes ../editFlight.days this)}}checked{{/if}}>{{dayKo this}}</label>{{/each}}</div></div>
+      <div class="form-foot"><button class="btn primary">{{#if editFlight}}수정 저장{{else}}항공편 등록{{/if}}</button>{{#if editFlight}}<a class="btn ghost" href="/admin/flights">취소</a>{{/if}}</div>
+    </form>
+
+    <form class="panel" action="/admin/legs" method="POST">
+      <h2>{{#if editLeg}}{{editLeg.Flight_number}} {{editLeg.Leg_number}}구간 수정{{else}}구간 등록{{/if}}</h2>
+      <div class="row">
+        <div class="field"><label for="l-f">편명</label>
+          <select id="l-f" name="flight" required {{#if editLeg}}disabled{{/if}}>{{#each flights}}<option {{#if (eq Flight_number ../editLeg.Flight_number)}}selected{{/if}}>{{Flight_number}}</option>{{/each}}</select>
+          {{#if editLeg}}<input type="hidden" name="flight" value="{{editLeg.Flight_number}}">{{/if}}</div>
+        <div class="field"><label for="l-n">구간 번호</label><input type="number" id="l-n" name="leg" min="1" required value="{{#if editLeg}}{{editLeg.Leg_number}}{{else}}1{{/if}}" {{#if editLeg}}readonly{{/if}}></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="l-d">출발 공항</label><select id="l-d" name="dep">{{#each airports}}<option {{#if (eq Airport_code ../editLeg.Departure_airport_code)}}selected{{/if}}>{{Airport_code}}</option>{{/each}}</select></div>
+        <div class="field"><label for="l-a">도착 공항</label><select id="l-a" name="arr">{{#each airports}}<option {{#if (eq Airport_code ../editLeg.Arrival_airport_code)}}selected{{/if}}>{{Airport_code}}</option>{{/each}}</select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="l-dt">예정 출발</label><input type="time" id="l-dt" name="depTime" required value="{{hm editLeg.Scheduled_departure_time}}"></div>
+        <div class="field"><label for="l-at">예정 도착</label><input type="time" id="l-at" name="arrTime" required value="{{hm editLeg.Scheduled_arrival_time}}"></div>
+      </div>
+      <p class="hint">앞 구간의 도착 공항이 다음 구간의 출발 공항이어야 합니다.</p>
+      <div class="form-foot"><button class="btn primary">{{#if editLeg}}수정 저장{{else}}구간 등록{{/if}}</button>{{#if editLeg}}<a class="btn ghost" href="/admin/flights">취소</a>{{/if}}</div>
+    </form>
+
+    <form class="panel" action="/admin/fares" method="POST">
+      <h2>{{#if editFare}}운임 {{editFare.Flight_number}} · {{editFare.Fare_code}} 수정{{else}}운임 등록{{/if}}</h2>
+      <div class="row">
+        <div class="field"><label for="r-f">편명</label>
+          <select id="r-f" name="flight" required {{#if editFare}}disabled{{/if}}>{{#each flights}}<option {{#if (eq Flight_number ../editFare.Flight_number)}}selected{{/if}}>{{Flight_number}}</option>{{/each}}</select>
+          {{#if editFare}}<input type="hidden" name="flight" value="{{editFare.Flight_number}}">{{/if}}</div>
+        <div class="field"><label for="r-c">운임 코드</label><input type="text" id="r-c" name="code" required maxlength="10" value="{{editFare.Fare_code}}" {{#if editFare}}readonly{{/if}} placeholder="Y"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="r-a">금액(원)</label><input type="number" id="r-a" name="amount" min="0" step="100" required value="{{editFare.Amount}}"></div>
+        <div class="field"><label for="r-r">조건</label><input type="text" id="r-r" name="restrictions" value="{{editFare.Restrictions}}" placeholder="일반석"></div>
+      </div>
+      <div class="form-foot"><button class="btn primary">{{#if editFare}}수정 저장{{else}}운임 등록{{/if}}</button>{{#if editFare}}<a class="btn ghost" href="/admin/flights">취소</a>{{/if}}</div>
+    </form>
+  </aside>
+</div>

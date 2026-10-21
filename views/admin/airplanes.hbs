@@ -1,0 +1,77 @@
+<div class="page-head"><div><h1>기종 · 항공기</h1><p>기종은 최대 좌석 수와 착륙 가능한 공항을, 항공기는 실제 기체와 좌석 수를 관리합니다.</p></div></div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>기종</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>기종</th><th>제조사</th><th class="right">최대 좌석</th><th>착륙 가능 공항</th><th class="right"></th></tr></thead>
+      <tbody>
+      {{#each types}}
+        <tr>
+          <td><b>{{Airplane_type_name}}</b></td><td>{{Company}}</td><td class="right num">{{Max_seats}}</td>
+          <td>{{#each airports}}<span class="tag">{{this}}</span>{{else}}<span class="muted small">없음</span>{{/each}}</td>
+          <td><div class="actions">
+            <a class="btn ghost sm" href="/admin/airplanes?type={{Airplane_type_name}}">수정</a>
+            <form action="/admin/types/{{Airplane_type_name}}/delete" method="POST" onsubmit="return confirm('{{Airplane_type_name}} 기종을 삭제할까요?')"><button class="btn danger sm">삭제</button></form>
+          </div></td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table></div>
+  </section>
+  <aside class="side">
+    <form class="panel" action="/admin/types" method="POST">
+      <h2>{{#if editType}}{{editType.Airplane_type_name}} 수정{{else}}기종 등록{{/if}}</h2>
+      <div class="field"><label for="t-name">기종 이름</label>
+        <input type="text" id="t-name" name="name" required value="{{#if editType}}{{editType.Airplane_type_name}}{{else}}{{form.name}}{{/if}}" {{#if editType}}readonly{{/if}}></div>
+      <div class="row">
+        <div class="field"><label for="t-max">최대 좌석</label><input type="number" id="t-max" name="maxSeats" min="1" required value="{{#if editType}}{{editType.Max_seats}}{{else}}{{form.maxSeats}}{{/if}}"></div>
+        <div class="field"><label for="t-co">제조사</label><input type="text" id="t-co" name="company" value="{{#if editType}}{{editType.Company}}{{else}}{{form.company}}{{/if}}"></div>
+      </div>
+      <div class="field"><span class="small" style="font-weight:600">착륙 가능 공항</span>
+        <div class="checks" style="margin-top:6px">
+          {{#each airports}}<label><input type="checkbox" name="airports" value="{{Airport_code}}" {{#if (includes ../editType.airports Airport_code)}}checked{{/if}}>{{Airport_code}}</label>{{/each}}
+        </div></div>
+      <div class="form-foot"><button class="btn primary">{{#if editType}}수정 저장{{else}}기종 등록{{/if}}</button>
+        {{#if editType}}<a class="btn ghost" href="/admin/airplanes">취소</a>{{/if}}</div>
+    </form>
+  </aside>
+</div>
+
+<div class="grid-2" style="margin-top:20px">
+  <section class="panel">
+    <h2>항공기</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>기종</th><th class="right">좌석</th><th class="right">운항 배정</th><th class="right"></th></tr></thead>
+      <tbody>
+      {{#each airplanes}}
+        <tr>
+          <td class="code">{{Airplane_id}}</td><td>{{Airplane_type_name}}</td>
+          <td class="right num">{{Total_number_of_seats}} <span class="muted small">/ {{Max_seats}}</span></td>
+          <td class="right num">{{Assigned}}건</td>
+          <td><div class="actions">
+            <a class="btn ghost sm" href="/admin/airplanes?plane={{Airplane_id}}">수정</a>
+            <form action="/admin/airplanes/{{Airplane_id}}/delete" method="POST" onsubmit="return confirm('항공기 {{Airplane_id}}을(를) 삭제할까요?')"><button class="btn danger sm">삭제</button></form>
+          </div></td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table></div>
+  </section>
+  <aside class="side">
+    <form class="panel" action="/admin/airplanes" method="POST">
+      <h2>{{#if editPlane}}항공기 {{editPlane.Airplane_id}} 수정{{else}}항공기 등록{{/if}}</h2>
+      <div class="field"><label for="p-id">항공기 ID</label>
+        <input type="number" id="p-id" name="id" required value="{{#if editPlane}}{{editPlane.Airplane_id}}{{else}}{{form.id}}{{/if}}" {{#if editPlane}}readonly{{/if}}></div>
+      <div class="field"><label for="p-type">기종</label>
+        <select id="p-type" name="type" required>
+          {{#each types}}<option value="{{Airplane_type_name}}" {{#if (eq Airplane_type_name ../editPlane.Airplane_type_name)}}selected{{/if}}>{{Airplane_type_name}} (최대 {{Max_seats}}석)</option>{{/each}}
+        </select></div>
+      <div class="field"><label for="p-seats">좌석 수</label>
+        <input type="number" id="p-seats" name="seats" min="1" required value="{{#if editPlane}}{{editPlane.Total_number_of_seats}}{{else}}{{form.seats}}{{/if}}">
+        <p class="hint">기종 최대 좌석 이하. 수정하면 배정된 운항의 잔여 좌석도 다시 계산됩니다.</p></div>
+      <div class="form-foot"><button class="btn primary">{{#if editPlane}}수정 저장{{else}}항공기 등록{{/if}}</button>
+        {{#if editPlane}}<a class="btn ghost" href="/admin/airplanes">취소</a>{{/if}}</div>
+    </form>
+  </aside>
+</div>

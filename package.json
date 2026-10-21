@@ -1,0 +1,22 @@
+{
+  "name": "airline-v2",
+  "version": "2.0.0",
+  "description": "데이터베이스설계 텀프로젝트 AIRLINE 예약 시스템 (수정판)",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "db:init": "mysql -u root -p < sql/airline.sql",
+    "test:concurrency": "node tests/concurrency.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-session": "^1.18.2",
+    "hbs": "^4.2.0",
+    "morgan": "^1.10.1",
+    "mysql2": "^3.15.3"
+  }
+}

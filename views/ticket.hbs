@@ -1,0 +1,37 @@
+<div class="page-head">
+  <div><h1>탑승권</h1><p>예약번호 {{b.code}}</p></div>
+  <a class="btn ghost" href="/bookings">예약 목록</a>
+</div>
+
+<article class="pass">
+  <div class="pass-main">
+    <div class="pass-top"><span>{{b.airline}}</span><span class="num">{{b.date}} ({{weekday b.date}})</span></div>
+    <div class="pass-route">
+      <div><div class="ap">{{b.from}}</div><div class="t">{{hm b.depTime}} 출발</div></div>
+      <div class="path"><em>{{#if b.via.length}}{{#each b.via}}{{this}} {{/each}}경유{{else}}직항{{/if}}</em></div>
+      <div style="text-align:right"><div class="ap">{{b.to}}</div><div class="t">{{hm b.arrTime}} 도착</div></div>
+    </div>
+    <dl class="pass-facts">
+      <div><dt>탑승객</dt><dd>{{b.name}}</dd></div>
+      <div><dt>편명</dt><dd>{{b.flight}}</dd></div>
+      <div><dt>운임</dt><dd>{{#if b.fareCode}}{{b.fareCode}} · {{won b.fareAmount}}{{else}}-{{/if}}</dd></div>
+      <div><dt>예약 일시</dt><dd>{{dt b.reservedAt}}</dd></div>
+    </dl>
+    {{#if (gt b.legs.length 1)}}
+    <table style="margin-top:16px">
+      <thead><tr><th>구간</th><th>경로</th><th>예정 시각</th></tr></thead>
+      {{#each b.legs}}<tr><td>{{Leg_number}}</td><td class="code">{{Departure_airport_code}} → {{Arrival_airport_code}}</td><td class="num">{{hm Scheduled_departure_time}}–{{hm Scheduled_arrival_time}}</td></tr>{{/each}}
+    </table>
+    {{/if}}
+  </div>
+  <div class="pass-stub">
+    <dl>
+      <dt>좌석</dt><dd class="seat-big">{{b.seat}}</dd>
+      <dt>편명</dt><dd>{{b.flight}}</dd>
+      <dt>예약번호</dt><dd class="num">{{b.code}}</dd>
+    </dl>
+    <form action="/bookings/{{b.code}}/cancel" method="POST" onsubmit="return confirm('이 예약을 취소할까요?')">
+      <button class="link-btn">예약 취소</button>
+    </form>
+  </div>
+</article>

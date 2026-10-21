@@ -1,0 +1,32 @@
+<div class="page-head">
+  <div><h1>예약 조회</h1><p>내 계정으로 한 예약과, 이름·연락처로 찾은 예약을 볼 수 있어요.</p></div>
+  <a class="btn primary" href="/search">새 항공편 찾기</a>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>내 예약 {{mine.length}}건</h2>
+    {{#each mine}}{{> trip back="/bookings"}}{{else}}
+      <p class="empty">아직 예약이 없습니다. <a href="/search">항공편 검색</a>에서 시작하세요.</p>
+    {{/each}}
+  </section>
+
+  <aside class="side stack">
+    <form class="panel" action="/bookings" method="GET">
+      <h2>이름과 연락처로 찾기</h2>
+      <div class="field"><label for="q-name">이름</label>
+        <input type="text" id="q-name" name="name" value="{{q.name}}" required></div>
+      <div class="field"><label for="q-phone">연락처</label>
+        <input type="tel" id="q-phone" name="phone" value="{{q.phone}}" placeholder="010-1234-5678" required></div>
+      <button class="btn block">조회</button>
+    </form>
+    {{#if found}}
+    <section class="panel">
+      <h2>찾은 예약 {{found.length}}건</h2>
+      {{#each found}}{{> trip contact=true qname=../q.name qphone=../q.phone back="/bookings"}}{{else}}
+        <p class="empty">이 이름과 연락처로 된 예약이 없습니다. 입력값을 확인하세요.</p>
+      {{/each}}
+    </section>
+    {{/if}}
+  </aside>
+</div>

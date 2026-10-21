@@ -1,0 +1,15 @@
+<div class="page-head">
+  <div><h1>운영 현황</h1><p>다가오는 운항과 좌석 판매 상황입니다.</p></div>
+  <a class="btn primary" href="/admin/schedules">운항 일정 등록</a>
+</div>
+<div class="stats">
+  <div><b>{{counts.airports}}</b><span>공항</span></div>
+  <div><b>{{counts.airplanes}}</b><span>항공기</span></div>
+  <div><b>{{counts.flights}}</b><span>항공편</span></div>
+  <div><b>{{counts.upcoming}}</b><span>예정 운항</span></div>
+  <div><b>{{counts.bookings}}</b><span>예약</span></div>
+</div>
+<section class="panel">
+  <h2>다가오는 운항</h2>
+  {{> legtable legs=legs}}
+</section>

@@ -1,0 +1,40 @@
+<div class="page-head">
+  <div><h1>{{li.Flight_number}} {{li.Leg_number}}구간</h1>
+    <p>{{li.Date}} ({{weekday li.Date}}) · {{li.Departure_airport_code}} → {{li.Arrival_airport_code}} · {{hm li.Sch_Dep_Time}}–{{hm li.Sch_Arr_Time}}</p></div>
+  <a class="btn ghost" href="/admin/schedules">운항 일정</a>
+</div>
+<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div><b>{{li.Total_Seats}}</b><span>좌석 ({{li.Airplane_type_name}})</span></div>
+  <div><b>{{li.Reserved_Seats}}</b><span>예약</span></div>
+  <div><b>{{li.Available_Seats}}</b><span>잔여</span></div>
+</div>
+<div class="grid-2">
+  <section class="panel">
+    <h2>탑승객 명단</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>좌석</th><th>이름</th><th>연락처</th><th>예약번호</th><th>운임</th><th>계정</th></tr></thead>
+      <tbody>
+      {{#each passengers}}
+        <tr><td class="code">{{Seat_number}}</td><td>{{Customer_name}}</td><td class="num">{{Customer_phone}}</td>
+          <td class="code small">{{Booking_code}}</td><td>{{Fare_code}}</td><td class="muted small">{{User_id}}</td></tr>
+      {{else}}<tr><td colspan="6" class="empty">아직 예약이 없습니다.</td></tr>{{/each}}
+      </tbody>
+    </table></div>
+  </section>
+  <aside class="side stack">
+    <form class="panel" method="POST">
+      <h2>운항 정보 수정</h2>
+      <div class="field"><label for="u-p">투입 항공기</label>
+        <select id="u-p" name="airplane">{{#each airplanes}}<option value="{{Airplane_id}}" {{#if (eq Airplane_id ../li.Airplane_id)}}selected{{/if}}>{{Airplane_id}} · {{Airplane_type_name}} ({{Total_number_of_seats}}석)</option>{{/each}}</select>
+        <p class="hint">바꾸면 잔여 좌석을 새 항공기 기준으로 다시 계산합니다.</p></div>
+      <div class="field"><label for="u-d">실제 출발</label><input type="datetime-local" id="u-d" name="depActual" value="{{dtInput li.Departure_time}}"></div>
+      <div class="field"><label for="u-a">실제 도착</label><input type="datetime-local" id="u-a" name="arrActual" value="{{dtInput li.Arrival_time}}"></div>
+      <button class="btn primary block">저장</button>
+    </form>
+    <form class="panel" action="/admin/schedules/{{li.Flight_number}}/{{li.Leg_number}}/{{li.Date}}/delete" method="POST" onsubmit="return confirm('이 운항을 삭제할까요?')">
+      <h2>운항 삭제</h2>
+      <p class="small muted">예약이 있는 운항은 삭제할 수 없습니다.</p>
+      <button class="btn danger block" {{#if passengers.length}}disabled{{/if}}>운항 삭제</button>
+    </form>
+  </aside>
+</div>

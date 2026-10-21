@@ -1,0 +1,51 @@
+<div class="page-head">
+  <div><h1>어디로 가세요?</h1><p>직항과 같은 편명의 경유 구간까지 함께 찾아요.</p></div>
+</div>
+
+<form class="panel search-bar" action="/search" method="GET">
+  <div><label for="dep">출발</label>
+    <select id="dep" name="dep">{{#each airports}}<option value="{{Airport_code}}" {{#if (eq Airport_code ../q.dep)}}selected{{/if}}>{{Airport_code}} · {{City}}</option>{{/each}}</select></div>
+  <button type="button" class="btn ghost swap" aria-label="출발지와 도착지 바꾸기"
+    onclick="const d=document.getElementById('dep'),a=document.getElementById('arr');[d.value,a.value]=[a.value,d.value]">⇄</button>
+  <div><label for="arr">도착</label>
+    <select id="arr" name="arr">{{#each airports}}<option value="{{Airport_code}}" {{#if (eq Airport_code ../q.arr)}}selected{{/if}}>{{Airport_code}} · {{City}}</option>{{/each}}</select></div>
+  <div><label for="date">가는 날</label>
+    <input type="date" id="date" name="date" value="{{q.date}}" required></div>
+  <button class="btn primary">검색</button>
+</form>
+
+{{#if error}}<div class="flash error" style="margin-top:20px">{{error}}</div>{{/if}}
+
+{{#if searched}}
+<section class="board" aria-label="검색 결과">
+  <div class="board-head">
+    <strong>{{q.dep}} → {{q.arr}}</strong>
+    <span>{{q.date}} ({{weekday q.date}}) · {{results.length}}편</span>
+  </div>
+  {{#if results.length}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>출발</th><th>도착</th><th>편명</th><th>경로</th><th>좌석</th><th class="right">최저 운임</th><th class="right"><span class="sr-only">예약</span></th></tr></thead>
+    <tbody>
+    {{#each results}}
+      <tr>
+        <td class="time">{{hm Dep_time}}</td>
+        <td class="time">{{hm Arr_time}}</td>
+        <td><span class="flight">{{Flight_number}}</span><div class="via">{{Airline}}</div></td>
+        <td class="route">{{Route_head}} → {{../q.arr}}
+          {{#if (gt To_leg From_leg)}}<div class="via">경유 · {{From_leg}}~{{To_leg}}구간</div>{{else}}<div class="via">직항</div>{{/if}}</td>
+        <td>{{#if (gt Available_seats 0)}}<span class="status-open">{{Available_seats}}석 남음</span>{{else}}<span class="status-full">매진</span>{{/if}}</td>
+        <td class="right num">{{won Min_fare}}</td>
+        <td class="right">
+          {{#if (gt Available_seats 0)}}
+            <a class="btn primary" href="/book?flight={{Flight_number}}&from={{From_leg}}&to={{To_leg}}&date={{../q.date}}">좌석 선택</a>
+          {{/if}}
+        </td>
+      </tr>
+    {{/each}}
+    </tbody>
+  </table></div>
+  {{else}}
+  <p class="empty">이 날짜에 운항하는 {{q.dep}} → {{q.arr}} 항공편이 없습니다. 다른 날짜를 골라 보세요.</p>
+  {{/if}}
+</section>
+{{/if}}
