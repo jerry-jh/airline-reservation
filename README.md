@@ -3,6 +3,28 @@
 MySQL + Node.js(Express, Handlebars)로 만든 항공권 예약 시스템입니다.
 인하대 데이터베이스설계(EEC4408) 텀프로젝트를 다시 점검해 고친 버전이고, 수정 내역은 [CHANGES.md](CHANGES.md)에 있습니다.
 
+![경유편 좌석 선택](docs/screenshots/04-book.png)
+
+## 원본 대비 개선점
+
+| | 원본 | v2 |
+|---|---|---|
+| 잔여 1석에 동시 예약 10건 | 3건 성공 (초과 예약), 7건 데드락 | 1건 성공, 데드락 0 |
+| 매진 후 예약 | 성공 | 거부 |
+| 없는 예약 취소 | 잔여 좌석 증가 | 거부, 좌석 변화 없음 |
+| 과제 제약조건 (CAN_LAND, 좌석 수, 운항 요일) | 미구현 | 트리거 + 애플리케이션 이중 검사 |
+| 운항 일정·편명·운임 관리 | 없음 | 추가 |
+
+예약 트랜잭션은 `LEG_INSTANCE` 행을 `SELECT … FOR UPDATE`로 먼저 잠근 뒤 검증하고,
+좌석 감소 `UPDATE`의 영향 행 수가 1이 아니면 전체를 롤백합니다.
+락 순서를 구간 번호 오름차순으로 통일해 경유편 동시 예약에서도 데드락이 생기지 않습니다.
+
+| 출발 안내판 형태의 검색 결과 | 관리자: 착륙 불가 기종 배정 차단 |
+|---|---|
+| ![검색](docs/screenshots/02-search-via.png) | ![CAN_LAND](docs/screenshots/12-admin-canland-error.png) |
+| **탑승권** | **운항별 탑승객 명단** |
+| ![탑승권](docs/screenshots/05-ticket.png) | ![명단](docs/screenshots/13-admin-manifest.png) |
+
 ## 실행
 
 준비물: Node.js 20 이상, MySQL 8.0.16 이상
